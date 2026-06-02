@@ -29,7 +29,9 @@ import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
-import org.mockito.ArgumentMatcher;
+import org.hamcrest.Description;
+import org.hamcrest.Matcher;
+import org.hamcrest.TypeSafeMatcher;
 import org.openmrs.Concept;
 import org.openmrs.Encounter;
 import org.openmrs.GlobalProperty;
@@ -709,12 +711,16 @@ public class PatientServiceTest extends BaseContextSensitiveTest {
 		assertThat(mergeLogData.getMovedEncounters(), containsInAnyOrder(encounterUuidsThatShouldBeMoved.toArray()));
 	}
 	
-	private ArgumentMatcher<Visit> matchingVisit(final Visit expected) {
-		return new ArgumentMatcher<Visit>() {
+	private Matcher<Visit> matchingVisit(final Visit expected) {
+		return new TypeSafeMatcher<Visit>() {
 			
 			@Override
-			public boolean matches(Object argument) {
-				Visit visit = (Visit) argument;
+			public void describeTo(Description description) {
+				description.appendText("a visit matching ").appendValue(expected);
+			}
+			
+			@Override
+			protected boolean matchesSafely(Visit visit) {
 				return OpenmrsUtil.nullSafeEquals(visit.getLocation(), expected.getLocation())
 				        && OpenmrsUtil.nullSafeEquals(visit.getVisitType(), expected.getVisitType())
 				        && OpenmrsUtil.nullSafeEquals(visit.getIndication(), expected.getIndication())
