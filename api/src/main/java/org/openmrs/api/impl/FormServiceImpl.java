@@ -118,11 +118,18 @@ public class FormServiceImpl extends BaseOpenmrsService implements FormService {
 		
 		Context.clearSession();
 		
+		Form originalForm = Context.getFormService().getForm(originalFormId);
+		//On upgrading to Hibernate 5, calling getFormResourcesForForm results into a flush
+		//which finds the form as dirty, resulting into the failure of this test
+		//FormServiceTest.duplicateForm_shouldClearChangedDetailsAndUpdateCreationDetails:401 expected null, but was:<admin>
+		//That is why we call getFormResourcesForForm before dao.duplicateForm(form) below.
+		Collection<FormResource> formResources = Context.getFormService().getFormResourcesForForm(originalForm);
+		
 		RequiredDataAdvice.recursivelyHandle(SaveHandler.class, form, null);
 		Form newForm = dao.duplicateForm(form);
 		
 		// duplicate form resources from the old form to the new one
-		duplicateFormResources(Context.getFormService().getForm(originalFormId), newForm);
+		duplicateFormResources(newForm, formResources);
 		
 		return newForm;
 	}
@@ -761,9 +768,9 @@ public class FormServiceImpl extends BaseOpenmrsService implements FormService {
 	 * @param source the form to copy resources from
 	 * @param destination the form to copy resources to
 	 */
-	private void duplicateFormResources(Form source, Form destination) {
+	private void duplicateFormResources(Form destination, Collection<FormResource> formResources) {
 		FormService service = Context.getFormService();
-		for (FormResource resource : service.getFormResourcesForForm(source)) {
+		for (FormResource resource : formResources) {
 			FormResource newResource = new FormResource(resource);
 			newResource.setForm(destination);
 			service.saveFormResource(newResource);
