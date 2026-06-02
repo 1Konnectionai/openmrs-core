@@ -153,6 +153,17 @@ public class MappingJacksonHttpMessageConverter extends AbstractHttpMessageConve
 	}
 	
 	@Override
+	public boolean canWrite(Type type, Class<?> clazz, MediaType mediaType) {
+		return canWrite(clazz, mediaType);
+	}
+	
+	@Override
+	public void write(Object o, Type type, MediaType contentType, HttpOutputMessage outputMessage) throws IOException,
+	        HttpMessageNotWritableException {
+		write(o, contentType, outputMessage);
+	}
+	
+	@Override
 	protected boolean supports(Class<?> clazz) {
 		// should not be called, since we override canRead/Write instead
 		throw new UnsupportedOperationException();
@@ -238,8 +249,8 @@ public class MappingJacksonHttpMessageConverter extends AbstractHttpMessageConve
 	 * @return the JSON encoding to use (never {@code null})
 	 */
 	protected JsonEncoding getJsonEncoding(MediaType contentType) {
-		if (contentType != null && contentType.getCharSet() != null) {
-			Charset charset = contentType.getCharSet();
+		if (contentType != null && contentType.getCharset() != null) {
+			Charset charset = contentType.getCharset();
 			for (JsonEncoding encoding : JsonEncoding.values()) {
 				if (charset.name().equals(encoding.getJavaName())) {
 					return encoding;
