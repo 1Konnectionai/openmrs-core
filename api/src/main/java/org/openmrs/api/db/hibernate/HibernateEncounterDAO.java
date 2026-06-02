@@ -234,7 +234,7 @@ public class HibernateEncounterDAO implements EncounterDAO {
 		//Otherwise we end up with premature flushes of Immutable types like Obs
 		//that are associated to the encounter before we void and replace them
 		Session session = sessionFactory.getCurrentSession();
-		FlushMode flushMode = session.getFlushMode();
+		FlushMode flushMode = session.getHibernateFlushMode();
 		session.setFlushMode(FlushMode.MANUAL);
 		try {
 			SQLQuery sql = session
@@ -293,7 +293,7 @@ public class HibernateEncounterDAO implements EncounterDAO {
 	@Override
 	public Location getSavedEncounterLocation(Encounter encounter) {
 		Session session = sessionFactory.getCurrentSession();
-		FlushMode flushMode = session.getFlushMode();
+		FlushMode flushMode = session.getHibernateFlushMode();
 		session.setFlushMode(FlushMode.MANUAL);
 		try {
 			SQLQuery sql = session.createSQLQuery("select location_id from encounter where encounter_id = :encounterId");

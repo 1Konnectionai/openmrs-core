@@ -428,7 +428,7 @@ public class HibernateProgramWorkflowDAO implements ProgramWorkflowDAO {
 
         @Override
         public List<PatientProgram> getPatientProgramByAttributeNameAndValue(String attributeName, String attributeValue) {
-            FlushMode flushMode = sessionFactory.getCurrentSession().getFlushMode();
+            FlushMode flushMode = sessionFactory.getCurrentSession().getHibernateFlushMode();
             sessionFactory.getCurrentSession().setFlushMode(FlushMode.MANUAL);
             Query query;
             try {

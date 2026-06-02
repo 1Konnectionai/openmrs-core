@@ -1822,7 +1822,7 @@ public class HibernateConceptDAO implements ConceptDAO {
 	 */
 	@Override
 	public ConceptMapType getDefaultConceptMapType() throws DAOException {
-		FlushMode previousFlushMode = sessionFactory.getCurrentSession().getFlushMode();
+		FlushMode previousFlushMode = sessionFactory.getCurrentSession().getHibernateFlushMode();
 		sessionFactory.getCurrentSession().setFlushMode(FlushMode.MANUAL);
 		try {
 			//Defaults to same-as if the gp is not set.
