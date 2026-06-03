@@ -31,4 +31,4 @@ jobs:
           cache: maven
 
       - name: Build and run tests
-        run: mvn -B clean install
+        run: mvn -B clean install -DjavaCompilerVersion=${{ matrix.java }}
