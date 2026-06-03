@@ -419,7 +419,7 @@ public class PatientIdentifierTest {
 	// ---------------------------------------------------------------
 
 	@Test
-	public void defaultComparator_bothNullTypesShouldRespectPriorDifference() {
+	public void defaultComparator_bothNullTypes_shouldRespectPriorDifference() {
 		// BUG (before fix): when both identifierTypes are null, comparator did
 		// 'return 0' instead of 'return retValue', discarding voided/preferred diffs.
 		PatientIdentifier preferred = createIdentifier("ID-1", null, false, true, new Date());
@@ -430,7 +430,7 @@ public class PatientIdentifierTest {
 	}
 
 	@Test
-	public void defaultComparator_nullTypeShouldNotOverridePriorDifference() {
+	public void defaultComparator_nullType_shouldNotOverridePriorDifference() {
 		// BUG (before fix): identifierType null checks didn't guard on retValue==0,
 		// so they could override a voided/preferred difference.
 		PatientIdentifier voidedNullType = createIdentifier("ID-1", null, true, false, new Date());
@@ -442,7 +442,7 @@ public class PatientIdentifierTest {
 	}
 
 	@Test
-	public void defaultComparator_asymmetricNullTypeShouldBeConsistent() {
+	public void defaultComparator_asymmetricNullType_shouldBeConsistent() {
 		// BUG (before fix): duplicate condition meant compare(A,B) and compare(B,A)
 		// could both return the same sign — violating Comparator contract.
 		Date now = new Date();
