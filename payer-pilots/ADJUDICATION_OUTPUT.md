@@ -1,3 +1,6 @@
+# Adjudication Output — Payer Pilot 4 (Two-MCP Fusion)
+
+```
 ========================================================================================
   SNF Pre-Payment Claims Adjudicator  --  Two-MCP Fusion
   MCP-1: Plan Internal Systems (demo)  |  MCP-2: 1Konnection Healthcare Intelligence
@@ -111,3 +114,4 @@ CLAIM CLM-1003
   1Konnection FLAGS (abuse, $182,968 fines, 5 IJ) -- you need BOTH MCPs.
 
 ========================================================================================
+```
