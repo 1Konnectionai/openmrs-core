@@ -333,12 +333,12 @@ public class PatientIdentifier extends BaseChangeableOpenmrsData implements java
 					retValue = OpenmrsUtil.compareWithNullAsLatest(pi1.getDateCreated(), pi2.getDateCreated());
 				}
 				if (pi1.getIdentifierType() == null && pi2.getIdentifierType() == null) {
-					return 0;
+					return retValue;
 				}
-				if (pi1.getIdentifierType() == null && pi2.getIdentifierType() != null) {
+				if (retValue == 0 && pi1.getIdentifierType() == null && pi2.getIdentifierType() != null) {
 					retValue = 1;
 				}
-				if (pi1.getIdentifierType() == null && pi2.getIdentifierType() != null) {
+				if (retValue == 0 && pi1.getIdentifierType() != null && pi2.getIdentifierType() == null) {
 					retValue = -1;
 				}
 				if (retValue == 0) {
