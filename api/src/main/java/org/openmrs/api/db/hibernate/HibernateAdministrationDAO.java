@@ -14,8 +14,9 @@ import java.util.List;
 
 import org.hibernate.Criteria;
 import org.hibernate.FlushMode;
+import org.hibernate.MappingException;
 import org.hibernate.SessionFactory;
-import org.hibernate.cfg.Configuration;
+import org.hibernate.boot.Metadata;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
@@ -59,7 +60,7 @@ public class HibernateAdministrationDAO implements AdministrationDAO, Applicatio
 	 */
 	private SessionFactory sessionFactory;
 	
-	private Configuration configuration;
+	private Metadata metadata;
 	
 	private ApplicationContext applicationContext;
 	
@@ -183,13 +184,13 @@ public class HibernateAdministrationDAO implements AdministrationDAO, Applicatio
 	
 	@Override
 	public int getMaximumPropertyLength(Class<? extends OpenmrsObject> aClass, String fieldName) {
-		if (configuration == null) {
+		if (metadata == null) {
 			HibernateSessionFactoryBean sessionFactoryBean = (HibernateSessionFactoryBean) applicationContext
 			        .getBean("&sessionFactory");
-			configuration = sessionFactoryBean.getConfiguration();
+			metadata = sessionFactoryBean.getMetadata();
 		}
 		
-		PersistentClass persistentClass = configuration.getClassMapping(aClass.getName().split("_")[0]);
+		PersistentClass persistentClass = metadata.getEntityBinding(aClass.getName().split("_")[0]);
 		if (persistentClass == null) {
 			throw new APIException("Couldn't find a class in the hibernate configuration named: " + aClass.getName());
 		} else {
@@ -222,7 +223,13 @@ public class HibernateAdministrationDAO implements AdministrationDAO, Applicatio
 	@Override
 	public void validate(Object object, Errors errors) throws DAOException {
 		Class entityClass = object.getClass();
-		ClassMetadata metadata = sessionFactory.getClassMetadata(entityClass);
+		ClassMetadata metadata = null;
+		try {
+			metadata = sessionFactory.getClassMetadata(entityClass);
+		}
+		catch (MappingException ex) {
+			log.debug(entityClass + " is not a hibernate mapped entity", ex);
+		}
 		if (metadata != null) {
 			String[] propNames = metadata.getPropertyNames();
 			Object identifierType = metadata.getIdentifierType();
@@ -255,7 +262,7 @@ public class HibernateAdministrationDAO implements AdministrationDAO, Applicatio
 				}
 			}
 		}
-		FlushMode previousFlushMode = sessionFactory.getCurrentSession().getFlushMode();
+		FlushMode previousFlushMode = sessionFactory.getCurrentSession().getHibernateFlushMode();
 		sessionFactory.getCurrentSession().setFlushMode(FlushMode.MANUAL);
 		try {
 			for (Validator validator : getValidators(object)) {

@@ -110,7 +110,6 @@ import org.slf4j.MarkerFactory;
 import org.springframework.beans.propertyeditors.CustomDateEditor;
 import org.springframework.context.ApplicationContextException;
 import org.springframework.context.NoSuchMessageException;
-import org.springframework.core.JdkVersion;
 import org.w3c.dom.Document;
 import org.w3c.dom.DocumentType;
 
@@ -1126,9 +1125,23 @@ public class OpenmrsUtil {
 	 * @throws ApplicationContextException if the current JVM version is earlier than Java 6
 	 */
 	public static void validateJavaVersion() {
+		validateJavaVersion(System.getProperty("java.version"));
+	}
+	
+	/**
+	 * Checks whether the given JVM version string represents at least Java 6.
+	 * <p>
+	 * Extracted as a package-private method so the behaviour can be unit tested without mocking the
+	 * JVM. {@code org.springframework.core.JdkVersion} was removed in Spring 5, so the version is now
+	 * read from the {@code java.version} system property.
+	 *
+	 * @param javaVersion the value of the {@code java.version} system property
+	 * @throws APIException if the JVM version is earlier than Java 6
+	 */
+	static void validateJavaVersion(String javaVersion) {
 		// check whether the current JVM version is at least Java 6
-		if (JdkVersion.getJavaVersion().matches("1.(0|1|2|3|4|5).(.*)")) {
-			throw new APIException("OpenMRS requires Java 6, but is running under " + JdkVersion.getJavaVersion());
+		if (javaVersion == null || javaVersion.matches("1.(0|1|2|3|4|5).(.*)")) {
+			throw new APIException("OpenMRS requires Java 6, but is running under " + javaVersion);
 		}
 	}
 	

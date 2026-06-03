@@ -43,8 +43,8 @@ import org.openmrs.util.Security;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.orm.hibernate4.SessionFactoryUtils;
-import org.springframework.orm.hibernate4.SessionHolder;
+import org.springframework.orm.hibernate5.SessionFactoryUtils;
+import org.springframework.orm.hibernate5.SessionHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -110,8 +110,8 @@ public class HibernateContextDAO implements ContextDAO {
 			
 			try {
 				candidateUser = (User) session.createQuery(
-				    "from User u where (u.username = ? or u.systemId = ? or u.systemId = ?) and u.retired = '0'").setString(
-				    0, login).setString(1, login).setString(2, loginWithDash).uniqueResult();
+				    "from User u where (u.username = ?1 or u.systemId = ?2 or u.systemId = ?3) and u.retired = '0'").setParameter(
+				    1, login).setParameter(2, login).setParameter(3, loginWithDash).uniqueResult();
 			}
 			catch (HibernateException he) {
 				log.error("Got hibernate exception while logging in: '" + login + "'", he);
@@ -156,12 +156,12 @@ public class HibernateContextDAO implements ContextDAO {
 				}
 			}
 			
-			String passwordOnRecord = (String) session.createSQLQuery("select password from users where user_id = ?")
-			        .addScalar("password", StandardBasicTypes.STRING).setInteger(0, candidateUser.getUserId())
+			String passwordOnRecord = (String) session.createSQLQuery("select password from users where user_id = ?1")
+			        .addScalar("password", StandardBasicTypes.STRING).setParameter(1, candidateUser.getUserId())
 			        .uniqueResult();
 			
-			String saltOnRecord = (String) session.createSQLQuery("select salt from users where user_id = ?").addScalar(
-			    "salt", StandardBasicTypes.STRING).setInteger(0, candidateUser.getUserId()).uniqueResult();
+			String saltOnRecord = (String) session.createSQLQuery("select salt from users where user_id = ?1").addScalar(
+			    "salt", StandardBasicTypes.STRING).setParameter(1, candidateUser.getUserId()).uniqueResult();
 			
 			// if the username and password match, hydrate the user and return it
 			if (passwordOnRecord != null && Security.hashMatches(passwordOnRecord, password + saltOnRecord)) {
@@ -227,7 +227,7 @@ public class HibernateContextDAO implements ContextDAO {
 	public User getUserByUuid(String uuid) {
 		
 		// don't flush here in case we're in the AuditableInterceptor.  Will cause a StackOverflowEx otherwise
-		FlushMode flushMode = sessionFactory.getCurrentSession().getFlushMode();
+		FlushMode flushMode = sessionFactory.getCurrentSession().getHibernateFlushMode();
 		sessionFactory.getCurrentSession().setFlushMode(FlushMode.MANUAL);
 		
 		User u = (User) sessionFactory.getCurrentSession().createQuery("from User u where u.uuid = :uuid").setString("uuid",
@@ -473,7 +473,7 @@ public class HibernateContextDAO implements ContextDAO {
 		session.flush();
 		session.clear();
 		
-		FlushMode flushMode = session.getFlushMode();
+		FlushMode flushMode = session.getHibernateFlushMode();
 		CacheMode cacheMode = session.getCacheMode();
 		try {
 			session.setFlushMode(FlushMode.MANUAL);

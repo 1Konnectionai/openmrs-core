@@ -272,7 +272,7 @@ public class HibernateObsDAO implements ObsDAO {
 	public Obs.Status getSavedStatus(Obs obs) {
 		// avoid premature flushes when this internal method is called from inside a service method
 		Session session = sessionFactory.getCurrentSession();
-		FlushMode flushMode = session.getFlushMode();
+		FlushMode flushMode = session.getHibernateFlushMode();
 		session.setFlushMode(FlushMode.MANUAL);
 		try {
 			SQLQuery sql = session.createSQLQuery("select status from obs where obs_id = :obsId");
