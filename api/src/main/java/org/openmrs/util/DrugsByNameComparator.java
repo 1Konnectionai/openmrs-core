@@ -49,8 +49,20 @@ public class DrugsByNameComparator implements Comparator<Drug>, Serializable {
 	 */
 	private int compareDrugNamesIgnoringNumericals(Drug d1, Drug d2) {
 
-		String firstDrugName = remove(d1.getName());
-		String secondDrugName = remove(d2.getName());
+		// null Drug or null name sorts last (greatest)
+		String name1 = (d1 != null) ? d1.getName() : null;
+		String name2 = (d2 != null) ? d2.getName() : null;
+
+		if (name1 == null && name2 == null) {
+			return 0;
+		} else if (name1 == null) {
+			return 1;
+		} else if (name2 == null) {
+			return -1;
+		}
+
+		String firstDrugName = remove(name1);
+		String secondDrugName = remove(name2);
 
 		return firstDrugName.compareToIgnoreCase(secondDrugName);
 	}
