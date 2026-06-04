@@ -269,4 +269,49 @@ public class DoubleRangeTest {
 		DoubleRange r = new DoubleRange(null, 1.0);
 		assertEquals("< 1.0", r.toString());
 	}
+
+	/**
+	 * @see DoubleRange#toString()
+	 */
+	@Test
+	public void toString_shouldPrintEmptyHighIfHighIsInfinite() {
+		DoubleRange r = new DoubleRange(5.0, Double.POSITIVE_INFINITY);
+		assertEquals(">= 5.0", r.toString());
+	}
+
+	/**
+	 * @see DoubleRange#toString()
+	 */
+	@Test
+	public void toString_shouldPrintOnlyLowBoundWhenHighIsNull() {
+		DoubleRange r = new DoubleRange(3.0, null);
+		assertEquals(">= 3.0", r.toString());
+	}
+
+	/**
+	 * @see DoubleRange#contains(double)
+	 */
+	@Test
+	public void contains_shouldReturnTrueForValueInUnboundedHighRange() {
+		DoubleRange r = new DoubleRange(0.0, null);
+		assertTrue(r.contains(999999.0));
+	}
+
+	/**
+	 * @see DoubleRange#contains(double)
+	 */
+	@Test
+	public void contains_shouldReturnTrueForValueInUnboundedLowRange() {
+		DoubleRange r = new DoubleRange(null, 10.0);
+		assertTrue(r.contains(-999999.0));
+	}
+
+	/**
+	 * @see DoubleRange#equals(Object)
+	 */
+	@Test
+	public void equals_shouldReturnFalseForNull() {
+		DoubleRange r = new DoubleRange(0.0, 1.0);
+		assertFalse(r.equals(null));
+	}
 }
