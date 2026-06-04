@@ -122,7 +122,7 @@ public class PatientProgram extends BaseChangeableOpenmrsData implements Customi
 		target.setProgram(this.getProgram());
 		target.setLocation(this.getLocation());
 		target.setDateEnrolled(this.getDateEnrolled());
-		target.setDateCompleted(target.getDateCompleted());
+		target.setDateCompleted(this.getDateCompleted());
 		Set<PatientState> statesCopy = new HashSet<>();
 		if (this.getStates() != null) {
 			for (PatientState s : this.getStates()) {
