@@ -9,6 +9,8 @@
  */
 package org.openmrs;
 
+import java.util.Date;
+
 import org.junit.jupiter.api.Test;
 import org.openmrs.util.OpenmrsConstants;
 
@@ -16,6 +18,8 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * This class should test all methods on the PersonName object This class does not touch the
@@ -367,4 +371,177 @@ public class PersonNameTest {
 		assertEquals(pn.getFullName(), "Sr. Taylor Bob Mark");
 	}
 
+	// -----------------------------------------------------------------------
+	// DefaultComparator — ordering contract
+	// -----------------------------------------------------------------------
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherNameIsVoided() {
+		PersonName active = new PersonName("Alice", null, "Smith");
+		active.setVoided(false);
+		PersonName voided = new PersonName("Bob", null, "Smith");
+		voided.setVoided(true);
+
+		assertTrue(active.compareTo(voided) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfThisNameIsPreferred() {
+		PersonName preferred = new PersonName("Alice", null, "Smith");
+		preferred.setPreferred(true);
+		PersonName notPreferred = new PersonName("Alice", null, "Smith");
+		notPreferred.setPreferred(false);
+
+		assertTrue(preferred.compareTo(notPreferred) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherFamilyNameIsGreater() {
+		PersonName a = new PersonName("Alice", null, "Adams");
+		PersonName b = new PersonName("Alice", null, "Zimmerman");
+
+		assertTrue(a.compareTo(b) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherFamilyName2IsGreater() {
+		PersonName a = new PersonName("Alice", null, "Smith");
+		a.setFamilyName2("Adams");
+		PersonName b = new PersonName("Alice", null, "Smith");
+		b.setFamilyName2("Zimmerman");
+
+		assertTrue(a.compareTo(b) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherGivenNameIsGreater() {
+		PersonName a = new PersonName("Alice", null, "Smith");
+		PersonName b = new PersonName("Zoe", null, "Smith");
+
+		assertTrue(a.compareTo(b) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherMiddleNameIsGreater() {
+		PersonName a = new PersonName("Alice", "Ann", "Smith");
+		PersonName b = new PersonName("Alice", "Zara", "Smith");
+
+		assertTrue(a.compareTo(b) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherFamilyNamePrefixIsGreater() {
+		PersonName a = new PersonName("Alice", null, "Smith");
+		a.setFamilyNamePrefix("de");
+		PersonName b = new PersonName("Alice", null, "Smith");
+		b.setFamilyNamePrefix("von");
+
+		assertTrue(a.compareTo(b) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherFamilyNameSuffixIsGreater() {
+		PersonName a = new PersonName("Alice", null, "Smith");
+		a.setFamilyNameSuffix("II");
+		PersonName b = new PersonName("Alice", null, "Smith");
+		b.setFamilyNameSuffix("Jr.");
+
+		assertTrue(a.compareTo(b) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldReturnNegativeIfOtherDateCreatedIsGreater() {
+		Date earlier = new Date(1000);
+		Date later = new Date(2000);
+
+		PersonName a = new PersonName("Alice", null, "Smith");
+		a.setDateCreated(earlier);
+		PersonName b = new PersonName("Alice", null, "Smith");
+		b.setDateCreated(later);
+
+		assertTrue(a.compareTo(b) < 0);
+	}
+
+	@Test
+	public void compareTo_shouldBeSymmetricWhenOneDateCreatedIsNull() {
+		Date now = new Date();
+
+		PersonName withDate = new PersonName("Alice", null, "Smith");
+		withDate.setDateCreated(now);
+		PersonName withoutDate = new PersonName("Alice", null, "Smith");
+		withoutDate.setDateCreated(null);
+
+		int forward = withDate.compareTo(withoutDate);
+		int reverse = withoutDate.compareTo(withDate);
+
+		assertTrue(forward != 0, "Names with different dateCreated should not compare as equal");
+		assertTrue(Integer.signum(forward) == -Integer.signum(reverse),
+		    "compareTo must be antisymmetric: sgn(compare(a,b)) == -sgn(compare(b,a))");
+	}
+
+	@Test
+	public void compareTo_shouldReturnZeroWhenBothDateCreatedAreNull() {
+		PersonName a = new PersonName("Alice", null, "Smith");
+		a.setDateCreated(null);
+		PersonName b = new PersonName("Alice", null, "Smith");
+		b.setDateCreated(null);
+
+		assertEquals(0, a.compareTo(b));
+	}
+
+	@Test
+	public void compareTo_shouldPlaceNullDateCreatedAfterNonNull() {
+		Date now = new Date();
+
+		PersonName withDate = new PersonName("Alice", null, "Smith");
+		withDate.setDateCreated(now);
+		PersonName withoutDate = new PersonName("Alice", null, "Smith");
+		withoutDate.setDateCreated(null);
+
+		assertTrue(withDate.compareTo(withoutDate) < 0);
+		assertTrue(withoutDate.compareTo(withDate) > 0);
+	}
+
+	// -----------------------------------------------------------------------
+	// newInstance edge cases
+	// -----------------------------------------------------------------------
+
+	@Test
+	public void newInstance_shouldThrowOnNullInput() {
+		assertThrows(IllegalArgumentException.class, () -> PersonName.newInstance(null));
+	}
+
+	// -----------------------------------------------------------------------
+	// setFormat / getFormat
+	// -----------------------------------------------------------------------
+
+	@Test
+	public void setFormat_shouldDefaultToShortWhenEmpty() {
+		PersonName.setFormat("");
+		assertEquals(OpenmrsConstants.PERSON_NAME_FORMAT_SHORT, PersonName.getFormat());
+	}
+
+	@Test
+	public void setFormat_shouldDefaultToShortWhenNull() {
+		PersonName.setFormat(null);
+		assertEquals(OpenmrsConstants.PERSON_NAME_FORMAT_SHORT, PersonName.getFormat());
+	}
+
+	@Test
+	public void setFormat_shouldAcceptLongFormat() {
+		PersonName.setFormat(OpenmrsConstants.PERSON_NAME_FORMAT_LONG);
+		assertEquals(OpenmrsConstants.PERSON_NAME_FORMAT_LONG, PersonName.getFormat());
+		PersonName.setFormat(OpenmrsConstants.PERSON_NAME_FORMAT_SHORT);
+	}
+
+	// -----------------------------------------------------------------------
+	// getPreferred
+	// -----------------------------------------------------------------------
+
+	@Test
+	public void getPreferred_shouldReturnFalseWhenNull() {
+		PersonName pn = new PersonName();
+		pn.setPreferred(null);
+		assertEquals(Boolean.FALSE, pn.getPreferred());
+	}
 }
