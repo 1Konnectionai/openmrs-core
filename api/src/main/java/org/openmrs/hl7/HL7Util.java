@@ -88,11 +88,12 @@ public class HL7Util {
 
 		// Parse timezone (optional in HL7 format)
 		String timeZoneOffset;
+		String paddedDate = dateString.toString();
 		try {
-			Date parsedDay = new SimpleDateFormat("yyyyMMdd").parse(s.substring(0, 8));
+			Date parsedDay = new SimpleDateFormat("yyyyMMdd").parse(paddedDate);
 			timeZoneOffset = getTimeZoneOffset(s, parsedDay);
 		} catch (ParseException e) {
-			throw new HL7Exception("Error parsing date: '" + s.substring(0, 8) + "' for time zone offset'" + s + "'", e);
+			throw new HL7Exception("Error parsing date: '" + paddedDate + "' for time zone offset'" + s + "'", e);
 		}
 		s = s.replace(timeZoneOffset, ""); // remove the timezone from the string
 
