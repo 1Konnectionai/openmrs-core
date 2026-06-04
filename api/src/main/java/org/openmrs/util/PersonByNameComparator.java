@@ -49,9 +49,13 @@ public class PersonByNameComparator implements Comparator<Person>, Serializable 
 	public static int comparePersonsByName(Person person1, Person person2) {
 
 		// test for null cases (sorting them to be last in a list)
-		if (person1 == null || person1.getPersonName() == null) {
+		boolean p1Null = (person1 == null || person1.getPersonName() == null);
+		boolean p2Null = (person2 == null || person2.getPersonName() == null);
+		if (p1Null && p2Null) {
+			return 0;
+		} else if (p1Null) {
 			return 1;
-		} else if (person2 == null || person2.getPersonName() == null) {
+		} else if (p2Null) {
 			return -1;
 		}
 
@@ -65,7 +69,7 @@ public class PersonByNameComparator implements Comparator<Person>, Serializable 
 
 		if (ret == 0) {
 			ret = OpenmrsUtil.compareWithNullAsGreatest(
-			    name1.getFamilyName2() != null ? name1.getFamilyName().toLowerCase() : null,
+			    name1.getFamilyName2() != null ? name1.getFamilyName2().toLowerCase() : null,
 			    name2.getFamilyName2() != null ? name2.getFamilyName2().toLowerCase() : null);
 		}
 
