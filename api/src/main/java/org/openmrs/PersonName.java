@@ -570,7 +570,7 @@ public class PersonName extends BaseChangeableOpenmrsData implements java.io.Ser
 			if (ret == 0) {
 				ret = OpenmrsUtil.compareWithNullAsGreatest(pn1.getFamilyNameSuffix(), pn2.getFamilyNameSuffix());
 			}
-			if (ret == 0 && pn1.getDateCreated() != null) {
+			if (ret == 0) {
 				ret = OpenmrsUtil.compareWithNullAsLatest(pn1.getDateCreated(), pn2.getDateCreated());
 			}
 
