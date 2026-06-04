@@ -304,4 +304,46 @@ public class OrderUtilTest {
 		assertTrue(OrderUtil.checkScheduleOverlap(order1, order2));
 		assertTrue(OrderUtil.checkScheduleOverlap(order2, order1));
 	}
+
+	/**
+	 * @throws ParseException
+	 * @see OrderUtil#checkScheduleOverlap(org.openmrs.Order, org.openmrs.Order)
+	 */
+	@Test
+	public void checkScheduleOverlap_shouldReturnTrueIfOngoingOrderStartsBeforeOtherOrder() throws ParseException {
+		DateFormat df = new SimpleDateFormat("dd/MM/yyyy");
+		// order1 starts on Jan 1 and never ends (ongoing)
+		Order order1 = new Order();
+		order1.setDateActivated(df.parse("01/01/2014"));
+
+		// order2 runs from Mar 1 to Apr 1
+		Order order2 = new Order();
+		order2.setDateActivated(df.parse("01/03/2014"));
+		order2.setAutoExpireDate(df.parse("01/04/2014"));
+
+		// An ongoing order that started before order2 clearly overlaps
+		assertTrue(OrderUtil.checkScheduleOverlap(order1, order2));
+		assertTrue(OrderUtil.checkScheduleOverlap(order2, order1));
+	}
+
+	/**
+	 * @throws ParseException
+	 * @see OrderUtil#checkScheduleOverlap(org.openmrs.Order, org.openmrs.Order)
+	 */
+	@Test
+	public void checkScheduleOverlap_shouldReturnFalseIfOngoingOrderStartsAfterOtherOrderEnds() throws ParseException {
+		DateFormat df = new SimpleDateFormat("dd/MM/yyyy");
+		// order1 starts on May 1 and never ends
+		Order order1 = new Order();
+		order1.setDateActivated(df.parse("01/05/2014"));
+
+		// order2 runs from Jan 1 to Mar 1
+		Order order2 = new Order();
+		order2.setDateActivated(df.parse("01/01/2014"));
+		order2.setAutoExpireDate(df.parse("01/03/2014"));
+
+		// order1 starts after order2 ends — no overlap
+		assertFalse(OrderUtil.checkScheduleOverlap(order1, order2));
+		assertFalse(OrderUtil.checkScheduleOverlap(order2, order1));
+	}
 }
