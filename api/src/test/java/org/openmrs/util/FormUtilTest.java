@@ -123,7 +123,7 @@ public class FormUtilTest {
 	}
 
 	@Test
-	public void dateToString_noArgShouldUseCurrentDate() {
+	public void dateToString_shouldUseCurrentDateWhenNoArgProvided() {
 		String before = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
 		String result = FormUtil.dateToString();
 		assertTrue(result.startsWith(before), "No-arg dateToString should use today's date");
