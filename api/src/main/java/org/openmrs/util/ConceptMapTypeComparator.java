@@ -32,6 +32,15 @@ public class ConceptMapTypeComparator implements Comparator<ConceptMapType>, Ser
 	 */
 	@Override
 	public int compare(ConceptMapType conceptMapType, ConceptMapType conceptMapType2) {
+		// null ConceptMapType sorts last (greatest weight)
+		if (conceptMapType == null && conceptMapType2 == null) {
+			return 0;
+		} else if (conceptMapType == null) {
+			return 1;
+		} else if (conceptMapType2 == null) {
+			return -1;
+		}
+
 		int firstWeight = getConceptMapTypeSortWeight(conceptMapType);
 		int secondWeight = getConceptMapTypeSortWeight(conceptMapType2);
 
@@ -53,6 +62,7 @@ public class ConceptMapTypeComparator implements Comparator<ConceptMapType>, Ser
 	 *         </ol>
 	 */
 	public static int getConceptMapTypeSortWeight(ConceptMapType conceptMapType) {
-		return ((conceptMapType.getRetired() ? 1 : 0) + (conceptMapType.getIsHidden() ? 2 : 0));
+		return ((Boolean.TRUE.equals(conceptMapType.getRetired()) ? 1 : 0)
+		        + (Boolean.TRUE.equals(conceptMapType.getIsHidden()) ? 2 : 0));
 	}
 }
