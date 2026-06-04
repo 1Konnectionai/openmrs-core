@@ -229,6 +229,10 @@ public class Allergies implements List<Allergy> {
 	 */
 	@Override
 	public Allergy set(int index, Allergy element) {
+		Allergy existing = allergies.get(index);
+		if (!existing.hasSameAllergen(element)) {
+			throwExceptionIfHasDuplicateAllergen(element);
+		}
 		allergyStatus = SEE_LIST;
 		return allergies.set(index, element);
 	}
